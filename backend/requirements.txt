@@ -1,0 +1,9 @@
+flask
+flask-cors
+flask-sqlalchemy
+flask-migrate
+flask-login
+flask-apscheduler
+yt-dlp
+# usado pelos scripts em ../scripts
+requests
