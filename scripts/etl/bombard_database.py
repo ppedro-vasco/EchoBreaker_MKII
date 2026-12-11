@@ -19,6 +19,7 @@ sys.path.append(backend_path)
 # Agora importamos direto de 'app' (sem o prefixo backend.)
 from app import create_app, db
 from app.models import RecommendationVideo
+from app.services.enrichment_service import EnrichmentService
 
 app = create_app()
 
@@ -136,13 +137,14 @@ def bombard_database():
                             except: pass
 
                         # 4. Inserção
+                        category_name = video['categories'][0] if video.get('categories') else 'Geral'
                         new_video = RecommendationVideo(
                             video_id=video_id,
                             title=video.get('title', 'Sem Título')[:250], # Corta título se for gigante
                             channel=video.get('channel', 'Desconhecido'),
                             published_at=pub_date,
-                            category_id=0, # ytsearch as vezes não dá ID, o sistema se vira com o nome
-                            category_name=video.get('categories', ['Geral'])[0] if video.get('categories') else 'Geral',
+                            category_id=EnrichmentService.CATEGORY_MAP.get(category_name, 0),
+                            category_name=category_name,
                             duration_seconds=duration
                         )
                         db.session.add(new_video)

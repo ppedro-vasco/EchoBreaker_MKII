@@ -2,6 +2,7 @@ import yt_dlp
 from datetime import datetime
 from ..models import RecommendationVideo
 from ..extensions import db
+from .enrichment_service import EnrichmentService
 
 class RecommendationService:
     
@@ -55,14 +56,15 @@ class RecommendationService:
                                 pub_date = datetime.strptime(video.get('upload_date'), '%Y%m%d')
                             except: pass
 
-                        # 4. Salva no Banco
+                        # 4. Salva no Banco (com o ID da categoria, usado para filtrar a bolha)
+                        category_name = video['categories'][0] if video.get('categories') else 'Geral'
                         new_video = RecommendationVideo(
                             video_id=video_id,
                             title=video.get('title', 'Sem Título'),
                             channel=video.get('channel', 'Desconhecido'),
                             published_at=pub_date,
-                            category_id=0, 
-                            category_name=video.get('categories', ['Geral'])[0] if video.get('categories') else 'Geral',
+                            category_id=EnrichmentService.CATEGORY_MAP.get(category_name, 0),
+                            category_name=category_name,
                             duration_seconds=duration
                         )
                         db.session.add(new_video)
